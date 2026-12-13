@@ -1,0 +1,46 @@
+MIT License
+
+Copyright (c) 2026 power-board contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Ambito della licenza
+
+La MIT si applica al codice originale del progetto power-board e alla relativa
+documentazione originale del software. I materiali di terzi e i file del
+progetto hardware sono esclusi da questa concessione.
+
+Componenti di terzi presenti nel repository
+
+- Drivers/STM32F4xx_StdPeriph_Driver/ e alcuni file in Drivers/CMSIS/ST/
+  riportano la MCD-ST Liberty SW License Agreement V2 di STMicroelectronics.
+  https://community.st.com/stm32-mcus-embedded-software-32/software-license-liberty-v2-111093
+- Per i componenti Arm in Drivers/CMSIS/ si applicano gli avvisi dei singoli
+  file e, dove richiamato, Drivers/CMSIS/CMSIS END USER LICENCE AGREEMENT.pdf.
+- startup_stm32f407xx.s, STM32F407VGTX_app.ld e STM32F407VGTX_boot.ld
+  riportano condizioni BSD a 3 clausole di STMicroelectronics.
+- Il codice ST in src/eeprom/, src/system_stm32f4xx.c, src/stm32f4xx_conf.h
+  e src/stm32f4xx_it.h, il file STM32F407.svd e le utility binarie in
+  .utils/STLinkReflash_190812/ sono esclusi dalla MIT. Le condizioni di
+  redistribuzione di questi file vanno verificate con le fonti originali.
+
+Distribuzione dell'applicazione compilata
+
+La redistribuzione dell'applicazione compilata include il rispetto delle
+condizioni applicabili ai componenti di terzi incorporati nel binario.

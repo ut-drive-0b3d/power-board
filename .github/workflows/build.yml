@@ -1,0 +1,81 @@
+name: Build firmware
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    outputs:
+      asset-name: ${{ steps.package.outputs.name }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Install packaging dependencies
+        run: python -m pip install -r tools/requirements-build.txt
+
+      - name: Build BOOT and APP
+        run: python tools/build.py all
+
+      - name: Name update package
+        id: package
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import re
+
+          package = Path('.build/app/_drive.zip')
+          if os.environ['GITHUB_REF_TYPE'] == 'tag':
+              header = Path('_app/system.h').read_text(encoding='utf-8')
+              versions = re.findall(r'^[ \t]*#[ \t]*define[ \t]+SW_VERSION_STR[ \t]+"([A-Za-z0-9][A-Za-z0-9._-]*)"', header, re.MULTILINE)
+              if len(versions) != 1:
+                  raise SystemExit('SW_VERSION_STR mancante o non valida in _app/system.h')
+              package = package.rename(package.with_name(f'{versions[0]}.zip'))
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print(f'name={package.name}', file=output)
+          PY
+
+      - name: Upload UTdrive update
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: .build/app/${{ steps.package.outputs.name }}
+          include-hidden-files: true
+          archive: false
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download update package
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          skip-decompress: true
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_NAME: ${{ needs.build.outputs.asset-name }}
+        run: |
+          gh release create --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            -- "$GITHUB_REF_NAME" "./$ASSET_NAME"
